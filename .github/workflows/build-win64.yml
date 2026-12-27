@@ -25,6 +25,14 @@ jobs:
 
       - name: Checkout Ardour source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream tags
+        shell: pwsh
+        run: |
+          git remote add upstream https://github.com 2>$null
+          git fetch upstream --tags --force
 
       - name: Setup MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
