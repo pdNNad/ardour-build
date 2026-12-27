@@ -26,41 +26,42 @@ jobs:
       - name: Checkout Ardour source
         uses: actions/checkout@v4
 
-      - name: Setup MSYS2 MINGW64
+      - name: Setup MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
             git
             unzip
             make
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-boost
-            mingw-w64-x86_64-glib2
-            mingw-w64-x86_64-glibmm
-            mingw-w64-x86_64-libsndfile
-            mingw-w64-x86_64-curl
-            mingw-w64-x86_64-libarchive
-            mingw-w64-x86_64-liblo
-            mingw-w64-x86_64-taglib
-            mingw-w64-x86_64-vamp-plugin-sdk
-            mingw-w64-x86_64-rubberband
-            mingw-w64-x86_64-aubio
-            mingw-w64-x86_64-cairomm
-            mingw-w64-x86_64-pangomm
-            mingw-w64-x86_64-jack2
-            mingw-w64-x86_64-serd
-            mingw-w64-x86_64-sord
-            mingw-w64-x86_64-sratom
-            mingw-w64-x86_64-lilv
-            mingw-w64-x86_64-libwebsockets
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-libusb
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-glib2
+            mingw-w64-ucrt-x86_64-glibmm
+            mingw-w64-ucrt-x86_64-libsndfile
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-libarchive
+            mingw-w64-ucrt-x86_64-liblo
+            mingw-w64-ucrt-x86_64-taglib
+            mingw-w64-ucrt-x86_64-vamp-plugin-sdk
+            mingw-w64-ucrt-x86_64-rubberband
+            mingw-w64-ucrt-x86_64-aubio
+            mingw-w64-ucrt-x86_64-cairomm
+            mingw-w64-ucrt-x86_64-pangomm
+            mingw-w64-ucrt-x86_64-jack2
+            mingw-w64-ucrt-x86_64-serd
+            mingw-w64-ucrt-x86_64-sord
+            mingw-w64-ucrt-x86_64-sratom
+            mingw-w64-ucrt-x86_64-lilv
+            mingw-w64-ucrt-x86_64-libwebsockets
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-libusb
 
       - name: Configure with Waf
         run: |
-          ./waf configure \
+          python3 ./waf configure \
             --prefix='D:\ardour' \
             --check-c-compiler=gcc \
             --check-cxx-compiler=g++ \
@@ -74,12 +75,12 @@ jobs:
 
       - name: Build and install
         run: |
-          ./waf --jobs=$(nproc) --verbose
-          ./waf install
+          python3 ./waf --jobs=$(nproc) --verbose
+          python3 ./waf install
 
       - name: Bundle runtime DLLs and FST helpers
         run: |
-          cp --verbose /mingw64/bin/*.dll '/d/ardour/lib/ardour9'
+          cp --verbose /ucrt64/bin/*.dll '/d/ardour/lib/ardour9'
           mkdir -p '/d/ardour/lib/ardour9/fst'
           cp --verbose build/libs/fst/*.exe '/d/ardour/lib/ardour9/fst'
 
@@ -93,5 +94,5 @@ jobs:
         with:
           tag_name: ${{ github.event.inputs.tag || 'ardour-win64-latest' }}
           name: Ardour Win64 (${{ github.event.inputs.tag || 'ardour-win64-latest' }})
-          body: Automated Windows 64-bit build via MSYS2 MINGW64.
+          body: Automated Windows 64-bit build via MSYS2 UCRT64.
           files: ardour-win64.zip
