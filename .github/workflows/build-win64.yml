@@ -28,14 +28,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Fetch upstream tags
-        shell: pwsh
-        run: |
-          git remote remove upstream 2>$null
-          git remote add upstream https://github.com
-          git fetch upstream --tags --force
-          exit 0
-
       - name: Setup MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
         with:
@@ -68,6 +60,19 @@ jobs:
             mingw-w64-ucrt-x86_64-libwebsockets
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-libusb
+
+      - name: Ensure git version tag for Waf
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "actions@https://github.com"
+          UPSTREAM_HOST="github.com"
+          git remote remove upstream 2>/dev/null || true
+          git remote add upstream "https://${UPSTREAM_HOST}/Ardour/ardour.git"
+          git fetch upstream --tags --force || true
+          if ! git describe >/dev/null 2>&1; then
+            git tag -a 9.11 -m "9.11" -f
+          fi
+          git describe
 
       - name: Configure with Waf
         run: |
