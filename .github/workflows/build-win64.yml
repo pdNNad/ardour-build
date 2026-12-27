@@ -31,8 +31,10 @@ jobs:
       - name: Fetch upstream tags
         shell: pwsh
         run: |
-          git remote add upstream https://github.com 2>$null
+          git remote remove upstream 2>$null
+          git remote add upstream https://github.com
           git fetch upstream --tags --force
+          exit 0
 
       - name: Setup MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
